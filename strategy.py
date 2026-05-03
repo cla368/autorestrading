@@ -204,12 +204,6 @@ class Strategy:
 
             want_long = bull_votes >= MIN_VOTES and bear_votes < MIN_VOTES
             want_short = bear_votes >= MIN_VOTES and bull_votes < MIN_VOTES
-            # BTC lead-lag: ETH/SOL longs blocked when BTC is sharply down, vice versa
-            if symbol != "BTC":
-                if want_long and btc_mom < -BTC_OPPOSE_THRESHOLD:
-                    want_long = False
-                if want_short and btc_mom > BTC_OPPOSE_THRESHOLD:
-                    want_short = False
             # Flips (long<->short): allowed any time the signal flips.
             # Fresh entries from flat: blocked during cooldown.
             if want_long and (current_pos < 0 or (current_pos == 0 and not in_cooldown)):
