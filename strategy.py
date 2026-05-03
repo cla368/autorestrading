@@ -44,13 +44,21 @@ class Strategy:
             closes = bd.history["close"].values[-LOOKBACK:]
             returns = (closes[-1] - closes[0]) / closes[0]
 
+            # Vol-scaled sizing: target inverse of recent realized vol
+            vol_window = bd.history["close"].values[-48:] if len(bd.history) >= 48 else closes
+            log_rets = np.diff(np.log(vol_window))
+            vol = np.std(log_rets) if len(log_rets) > 1 else 0.01
+            vol_target = 0.01  # target 1% per-bar vol contribution
+            size_mult = np.clip(vol_target / max(vol, 1e-6), 0.5, 2.0)
+
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
+            base_size = equity * POSITION_SIZE_PCT * size_mult
 
             if returns > MOMENTUM_THRESHOLD:
-                target_notional = equity * POSITION_SIZE_PCT
+                target_notional = base_size
             elif returns < -MOMENTUM_THRESHOLD:
-                target_notional = -equity * POSITION_SIZE_PCT
+                target_notional = -base_size
 
             if current_pos != 0 and symbol in self.entry_prices:
                 entry = self.entry_prices[symbol]
