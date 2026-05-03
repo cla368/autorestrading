@@ -71,6 +71,7 @@ class Strategy:
             r = rsi(closes_full, sym_rsilen)
             sym_atr_lb = {"BTC": 8, "ETH": 2, "SOL": 3}.get(symbol, ATR_LB)
             atrp = atr_pct(highs_full, lows_full, closes_full, sym_atr_lb)
+            funding = bd.funding_rate
 
             # Inverse-vol size: target same risk per trade across regimes
             size_mult = TARGET_VOL_PCT / max(atrp, 1e-6)
@@ -80,10 +81,13 @@ class Strategy:
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
 
+            # Slight pos boost when funding favorable
+            f_long_mult = 1.05 if funding < -0.0001 else 1.0
+            f_short_mult = 1.05 if funding > 0.0001 else 1.0
             if returns > MOMENTUM_THRESHOLD and r >= RSI_LONG:
-                target_notional = equity * pos_pct
+                target_notional = equity * pos_pct * f_long_mult
             elif returns < -MOMENTUM_THRESHOLD and r <= RSI_SHORT:
-                target_notional = -equity * pos_pct
+                target_notional = -equity * pos_pct * f_short_mult
 
             if current_pos != 0 and symbol in self.entry_prices:
                 entry = self.entry_prices[symbol]
