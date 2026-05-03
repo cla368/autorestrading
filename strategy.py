@@ -27,7 +27,10 @@ EMA_SLOW = 26
 RSI_PERIOD = 14
 RSI_BULL = 52
 RSI_BEAR = 48
-MIN_VOTES = 2  # out of 3 signals
+MACD_FAST = 12
+MACD_SLOW = 26
+MACD_SIGNAL = 9
+MIN_VOTES = 3  # out of 4 signals
 COOLDOWN_BARS = 4
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 10.0
@@ -51,6 +54,18 @@ def ema(values: np.ndarray, span: int) -> np.ndarray:
     for i in range(1, len(values)):
         out[i] = alpha * values[i] + (1 - alpha) * out[i - 1]
     return out
+
+
+def macd_hist(closes: np.ndarray) -> float:
+    n_window = MACD_SLOW + MACD_SIGNAL + 5
+    if len(closes) < n_window:
+        return 0.0
+    seg = closes[-n_window:]
+    ema_f = ema(seg, MACD_FAST)
+    ema_s = ema(seg, MACD_SLOW)
+    macd_line = ema_f - ema_s
+    signal_line = ema(macd_line, MACD_SIGNAL)
+    return float(macd_line[-1] - signal_line[-1])
 
 
 def atr_pct(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, n: int) -> float:
@@ -122,10 +137,14 @@ class Strategy:
             rsi_bull = r > RSI_BULL
             rsi_bear = r < RSI_BEAR
 
+            mh = macd_hist(closes_full)
+            macd_bull = mh > 0
+            macd_bear = mh < 0
+
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
-            bull_votes = int(mom_bull) + int(ema_bull) + int(rsi_bull)
-            bear_votes = int(mom_bear) + int(ema_bear) + int(rsi_bear)
+            bull_votes = int(mom_bull) + int(ema_bull) + int(rsi_bull) + int(macd_bull)
+            bear_votes = int(mom_bear) + int(ema_bear) + int(rsi_bear) + int(macd_bear)
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
