@@ -64,7 +64,8 @@ class Strategy:
             closes_full = bd.history["close"].values
             highs_full = bd.history["high"].values
             lows_full = bd.history["low"].values
-            closes = closes_full[-LOOKBACK:]
+            sym_lb = {"BTC": 5, "ETH": 4, "SOL": 4}.get(symbol, LOOKBACK)
+            closes = closes_full[-sym_lb:]
             returns = (closes[-1] - closes[0]) / closes[0]
             r = rsi(closes_full, RSI_LEN)
             atrp = atr_pct(highs_full, lows_full, closes_full, ATR_LB)
