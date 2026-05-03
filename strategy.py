@@ -191,17 +191,12 @@ class Strategy:
             stoch_bull = sk > STOCH_BULL
             stoch_bear = sk < STOCH_BEAR
 
-            # Funding signal: longs when funding < 0 (longs get paid), shorts when > 0
-            funding = bd.funding_rate
-            fund_bull = funding < -FUNDING_THRESHOLD
-            fund_bear = funding > FUNDING_THRESHOLD
-
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
             bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
-                          + int(macd_bull) + int(fund_bull) + int(stoch_bull))
+                          + int(macd_bull) + int(stoch_bull))
             bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
-                          + int(macd_bear) + int(fund_bear) + int(stoch_bear))
+                          + int(macd_bear) + int(stoch_bear))
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
