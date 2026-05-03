@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from prepare import Signal, PortfolioState, BarData
 
-LOOKBACK = 12
+LOOKBACK = 16
 RSI_LEN = 14
 POSITION_SIZE_PCT = 0.10
 STOP_LOSS_PCT = 0.03
