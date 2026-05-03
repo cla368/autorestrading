@@ -82,8 +82,15 @@ LOOP FOREVER:
 5. `grep "^score:\|^sharpe:\|^max_drawdown_pct:" run.log`
 6. If empty → crashed. `tail -n 50 run.log`, fix or skip.
 7. Record in results.tsv (untracked)
-8. If score IMPROVED (higher than best so far): keep
-9. If score equal or worse: `git reset --hard HEAD~1`
+8. **Classify the commit** as one of two kinds:
+   - **PARAM** — adjusts existing constants only (TP, SL, lookback, thresholds, per-symbol numeric splits of an existing param, clip ranges, etc.). The diff is numbers only.
+   - **STRUCT** — adds, removes, or changes a **named component**: a new indicator/signal function, a voting/consensus rule, a new exit rule, an ensemble combiner, a regime switcher, a new feature derived from existing data. The diff must introduce or remove a function, an `if` branch in `on_bar`, or a new column of logic — not just changed numbers.
+   Prefix the commit message with `[PARAM]` or `[STRUCT]` so the classification is auditable.
+9. **Keep / discard rule:**
+   - **PARAM commit**: keep iff `score > best_so_far`. Otherwise `git reset --hard HEAD~1`.
+   - **STRUCT commit**: keep iff `score >= 0.9 * best_so_far` (i.e. tolerate up to a 10% regression to allow architectural changes). Otherwise `git reset --hard HEAD~1`.
+   - `best_so_far` = max score across all kept commits; it **never decreases**, even when a STRUCT commit is kept at a lower score. Subsequent PARAM commits must still surpass `best_so_far` to be kept, so the new structure has to be tuned back up to the prior peak before the bar moves.
+   - Do not relabel a parameter tweak as STRUCT to bypass the rule. The exception exists to escape local maxima, not to avoid reverts.
 
 ## Strategy Research Directions
 
