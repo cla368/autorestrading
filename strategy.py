@@ -20,7 +20,20 @@ POSITION_SIZE_PCT = 0.10
 STOP_LOSS_PCT = 0.03
 TAKE_PROFIT_PCT = 0.06
 MOMENTUM_THRESHOLD = 0.02
+VOL_LOOKBACK = 48
+TARGET_VOL = 0.015
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def realized_vol(closes: np.ndarray, lookback: int) -> float:
+    if len(closes) < lookback + 1:
+        return TARGET_VOL
+    log_rets = np.diff(np.log(closes[-lookback:]))
+    return max(float(np.std(log_rets)), 1e-6)
+
 
 # ---------------------------------------------------------------------------
 # Strategy
@@ -41,16 +54,21 @@ class Strategy:
             if len(bd.history) < LOOKBACK:
                 continue
 
-            closes = bd.history["close"].values[-LOOKBACK:]
+            closes_full = bd.history["close"].values
+            closes = closes_full[-LOOKBACK:]
             returns = (closes[-1] - closes[0]) / closes[0]
+
+            vol = realized_vol(closes_full, VOL_LOOKBACK)
+            size_mult = float(np.clip(TARGET_VOL / vol, 0.3, 2.0))
+            pos_pct = POSITION_SIZE_PCT * size_mult
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
 
             if returns > MOMENTUM_THRESHOLD:
-                target_notional = equity * POSITION_SIZE_PCT
+                target_notional = equity * pos_pct
             elif returns < -MOMENTUM_THRESHOLD:
-                target_notional = -equity * POSITION_SIZE_PCT
+                target_notional = -equity * pos_pct
 
             if current_pos != 0 and symbol in self.entry_prices:
                 entry = self.entry_prices[symbol]
