@@ -33,6 +33,8 @@ MACD_SIGNAL = 9
 BB_PERIOD = 20
 BB_STD = 2.0
 FUNDING_THRESHOLD = 0.0001
+BTC_LEAD_LOOKBACK = 6
+BTC_OPPOSE_THRESHOLD = 0.005
 MIN_VOTES = 4  # out of 6 signals
 COOLDOWN_BARS = 4
 ATR_LOOKBACK = 24
@@ -123,6 +125,12 @@ class Strategy:
         equity = portfolio.equity if portfolio.equity > 0 else portfolio.cash
         self.bar_count += 1
 
+        # Compute BTC lead-lag context once per bar
+        btc_mom = 0.0
+        if "BTC" in bar_data and len(bar_data["BTC"].history) >= BTC_LEAD_LOOKBACK + 1:
+            btc_closes = bar_data["BTC"].history["close"].values
+            btc_mom = (btc_closes[-1] - btc_closes[-BTC_LEAD_LOOKBACK]) / btc_closes[-BTC_LEAD_LOOKBACK]
+
         for symbol in ACTIVE_SYMBOLS:
             if symbol not in bar_data:
                 continue
@@ -178,6 +186,12 @@ class Strategy:
 
             want_long = bull_votes >= MIN_VOTES and bear_votes < MIN_VOTES
             want_short = bear_votes >= MIN_VOTES and bull_votes < MIN_VOTES
+            # BTC lead-lag: ETH/SOL longs blocked when BTC is sharply down, vice versa
+            if symbol != "BTC":
+                if want_long and btc_mom < -BTC_OPPOSE_THRESHOLD:
+                    want_long = False
+                if want_short and btc_mom > BTC_OPPOSE_THRESHOLD:
+                    want_short = False
             # Flips (long<->short): allowed any time the signal flips.
             # Fresh entries from flat: blocked during cooldown.
             if want_long and (current_pos < 0 or (current_pos == 0 and not in_cooldown)):
