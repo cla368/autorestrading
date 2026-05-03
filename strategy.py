@@ -82,8 +82,8 @@ class Strategy:
             target_notional = current_pos
 
             # Slight pos boost when funding favorable
-            f_long_mult = 1.05 if funding < -0.0001 else 1.0
-            f_short_mult = 1.05 if funding > 0.0001 else 1.0
+            f_long_mult = 1.10 if funding < -0.0001 else 1.0
+            f_short_mult = 1.10 if funding > 0.0001 else 1.0
             if returns > MOMENTUM_THRESHOLD and r >= RSI_LONG:
                 target_notional = equity * pos_pct * f_long_mult
             elif returns < -MOMENTUM_THRESHOLD and r <= RSI_SHORT:
