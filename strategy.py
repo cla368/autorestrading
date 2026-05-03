@@ -95,7 +95,7 @@ class Strategy:
                     sym_tp = {"BTC": 0.0024, "ETH": 0.0028, "SOL": 0.0032}.get(symbol, TAKE_PROFIT_PCT)
                     if (pnl_pct < -STOP_LOSS_PCT
                         or pnl_pct > sym_tp
-                        or (mom_flipped and pnl_pct > 0.001)):
+                        or (mom_flipped and pnl_pct > 0.0008)):
                         target_notional = 0.0
 
             if abs(target_notional - current_pos) > 1.0:
