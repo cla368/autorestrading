@@ -16,7 +16,7 @@ from prepare import Signal, PortfolioState, BarData
 # ---------------------------------------------------------------------------
 
 LOOKBACK = 6
-POSITION_SIZE_PCT = 0.08
+POSITION_SIZE_PCT = 0.085
 STOP_LOSS_PCT = 0.03
 TAKE_PROFIT_PCT = 0.006
 MOMENTUM_THRESHOLD = 0.0
@@ -46,7 +46,7 @@ ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 SYMBOL_WEIGHTS = {"BTC": 1.2, "ETH": 1.0, "SOL": 0.8}
 DD_REDUCE_THRESHOLD = 0.02
 DD_REDUCE_SCALE = 0.5
-PYRAMID_THRESHOLD = 0.003
+PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
 
 # ---------------------------------------------------------------------------
