@@ -4,3 +4,4 @@ facb9f0	3.084	3.084	5.77	ACCEPT	exp001 LOOKBACK 12
 703f38f	2.261	2.261	5.55	REJECT	exp003 LOOKBACK 4 (worse)
 1bf8f3e	4.613	4.650	5.18	REJECT	exp009 pos 0.15 (no edge)
 5f22d87	4.245	4.245	8.19	REJECT	exp012 multi-tf 8+24 (worse)
+030d977	5.279	5.279	5.01	ACCEPT	exp013 funding-aware sizing
