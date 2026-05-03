@@ -7,7 +7,7 @@ import pandas as pd
 from prepare import Signal, PortfolioState, BarData
 
 LOOKBACK = 6
-RSI_LEN = 8
+RSI_LEN = 6
 POSITION_SIZE_PCT = 0.015
 STOP_LOSS_PCT = 0.15
 TAKE_PROFIT_PCT = 0.02
