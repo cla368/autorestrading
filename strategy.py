@@ -92,7 +92,7 @@ class Strategy:
                     if current_pos < 0:
                         pnl_pct = -pnl_pct
                     mom_flipped = (current_pos > 0 and returns < 0) or (current_pos < 0 and returns > 0)
-                    sym_tp = {"BTC": 0.0024, "ETH": 0.00284, "SOL": 0.0032}.get(symbol, TAKE_PROFIT_PCT)
+                    sym_tp = {"BTC": 0.0024, "ETH": 0.00286, "SOL": 0.0032}.get(symbol, TAKE_PROFIT_PCT)
                     if (pnl_pct < -STOP_LOSS_PCT
                         or pnl_pct > sym_tp
                         or (mom_flipped and pnl_pct > 0.0008)):
