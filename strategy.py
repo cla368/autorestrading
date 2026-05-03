@@ -30,7 +30,7 @@ RSI_BEAR = 48
 MIN_VOTES = 2  # out of 3 signals
 COOLDOWN_BARS = 4
 ATR_LOOKBACK = 24
-ATR_STOP_MULT = 8.0
+ATR_STOP_MULT = 10.0
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 
 # ---------------------------------------------------------------------------
