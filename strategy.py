@@ -46,6 +46,8 @@ ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 SYMBOL_WEIGHTS = {"BTC": 1.2, "ETH": 1.0, "SOL": 0.8}
 DD_REDUCE_THRESHOLD = 0.02
 DD_REDUCE_SCALE = 0.5
+PYRAMID_THRESHOLD = 0.003
+PYRAMID_SIZE = 0.5
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -232,6 +234,12 @@ class Strategy:
                         pnl_pct = -pnl_pct
                     if pnl_pct < -atr_stop or pnl_pct > TAKE_PROFIT_PCT:
                         target_notional = 0.0
+                    elif pnl_pct > PYRAMID_THRESHOLD:
+                        # Add to winner if signal still aligned
+                        if current_pos > 0 and want_long:
+                            target_notional = current_pos * (1.0 + PYRAMID_SIZE)
+                        elif current_pos < 0 and want_short:
+                            target_notional = current_pos * (1.0 + PYRAMID_SIZE)
 
             if abs(target_notional - current_pos) > 1.0:
                 signals.append(Signal(symbol=symbol, target_position=target_notional))
