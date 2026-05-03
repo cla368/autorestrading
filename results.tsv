@@ -1,3 +1,4 @@
 commit	score	sharpe	max_dd	status	description
 abc1234	2.724	2.724	7.57	BASELINE	initial simple_momentum baseline
 facb9f0	3.084	3.084	5.77	ACCEPT	exp001 LOOKBACK 12
+703f38f	2.261	2.261	5.55	REJECT	exp003 LOOKBACK 4 (worse)
