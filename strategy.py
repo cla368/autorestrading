@@ -44,6 +44,8 @@ ATR_LOOKBACK = 24
 ATR_STOP_MULT = 10.0
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 SYMBOL_WEIGHTS = {"BTC": 1.2, "ETH": 1.0, "SOL": 0.8}
+DD_REDUCE_THRESHOLD = 0.02
+DD_REDUCE_SCALE = 0.5
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -133,11 +135,15 @@ class Strategy:
         self.entry_prices = {}
         self.exit_bar = {}
         self.bar_count = 0
+        self.peak_equity = 100000.0
 
     def on_bar(self, bar_data: dict, portfolio: PortfolioState) -> list:
         signals = []
         equity = portfolio.equity if portfolio.equity > 0 else portfolio.cash
         self.bar_count += 1
+        self.peak_equity = max(self.peak_equity, equity)
+        current_dd = (self.peak_equity - equity) / self.peak_equity
+        dd_scale = DD_REDUCE_SCALE if current_dd > DD_REDUCE_THRESHOLD else 1.0
 
         # Compute BTC lead-lag context once per bar
         btc_mom = 0.0
@@ -163,7 +169,7 @@ class Strategy:
             vol = realized_vol(closes_full, VOL_LOOKBACK)
             size_mult = float(np.clip(TARGET_VOL / vol, 0.3, 2.0))
             sym_weight = SYMBOL_WEIGHTS.get(symbol, 1.0)
-            pos_pct = POSITION_SIZE_PCT * size_mult * sym_weight
+            pos_pct = POSITION_SIZE_PCT * size_mult * sym_weight * dd_scale
 
             ema_window = closes_full[-(EMA_SLOW + 10):]
             ema_f = ema(ema_window, EMA_FAST)[-1]
