@@ -104,7 +104,7 @@ class Strategy:
                         or (mom_flipped and pnl_pct > 0.0008)):
                         target_notional = 0.0
 
-            if abs(target_notional - current_pos) > 500.0:
+            if abs(target_notional - current_pos) > 400.0:
                 signals.append(Signal(symbol=symbol, target_position=target_notional))
                 if target_notional != 0 and current_pos == 0:
                     self.entry_prices[symbol] = bd.close
