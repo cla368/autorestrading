@@ -40,6 +40,7 @@ COOLDOWN_BARS = 4
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 10.0
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
+SYMBOL_WEIGHTS = {"BTC": 1.2, "ETH": 1.0, "SOL": 0.8}
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -148,7 +149,8 @@ class Strategy:
             atr_stop = ATR_STOP_MULT * atrp
             vol = realized_vol(closes_full, VOL_LOOKBACK)
             size_mult = float(np.clip(TARGET_VOL / vol, 0.3, 2.0))
-            pos_pct = POSITION_SIZE_PCT * size_mult
+            sym_weight = SYMBOL_WEIGHTS.get(symbol, 1.0)
+            pos_pct = POSITION_SIZE_PCT * size_mult * sym_weight
 
             ema_window = closes_full[-(EMA_SLOW + 10):]
             ema_f = ema(ema_window, EMA_FAST)[-1]
