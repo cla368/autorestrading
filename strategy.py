@@ -9,7 +9,7 @@ from prepare import Signal, PortfolioState, BarData
 LOOKBACK = 4
 RSI_LEN = 3
 ATR_LB = 6
-TARGET_VOL_PCT = 0.0065
+TARGET_VOL_PCT = 0.007
 POSITION_BASE_PCT = 0.025
 POSITION_MAX_PCT = 0.018
 STOP_LOSS_PCT = 0.05
