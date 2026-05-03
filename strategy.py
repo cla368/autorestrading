@@ -32,7 +32,8 @@ MACD_SLOW = 26
 MACD_SIGNAL = 9
 BB_PERIOD = 20
 BB_STD = 2.0
-MIN_VOTES = 4  # out of 5 signals
+FUNDING_THRESHOLD = 0.0001
+MIN_VOTES = 4  # out of 6 signals
 COOLDOWN_BARS = 4
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 10.0
@@ -159,10 +160,17 @@ class Strategy:
             bb_bull = bbp > 0
             bb_bear = bbp < 0
 
+            # Funding signal: longs when funding < 0 (longs get paid), shorts when > 0
+            funding = bd.funding_rate
+            fund_bull = funding < -FUNDING_THRESHOLD
+            fund_bear = funding > FUNDING_THRESHOLD
+
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
-            bull_votes = int(mom_bull) + int(ema_bull) + int(rsi_bull) + int(macd_bull) + int(bb_bull)
-            bear_votes = int(mom_bear) + int(ema_bear) + int(rsi_bear) + int(macd_bear) + int(bb_bear)
+            bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
+                          + int(macd_bull) + int(bb_bull) + int(fund_bull))
+            bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
+                          + int(macd_bear) + int(bb_bear) + int(fund_bear))
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
