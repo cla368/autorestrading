@@ -71,7 +71,7 @@ class Strategy:
 
             # Inverse-vol size: target same risk per trade across regimes
             size_mult = TARGET_VOL_PCT / max(atrp, 1e-6)
-            size_mult = float(np.clip(size_mult, 0.4, 2.0))
+            size_mult = float(np.clip(size_mult, 0.3, 2.0))
             pos_pct = min(POSITION_BASE_PCT * size_mult, POSITION_MAX_PCT)
 
             current_pos = portfolio.positions.get(symbol, 0.0)
