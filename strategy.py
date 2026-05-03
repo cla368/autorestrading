@@ -38,7 +38,7 @@ BTC_OPPOSE_THRESHOLD = 0.028
 STOCH_PERIOD = 12
 STOCH_BULL = 55
 STOCH_BEAR = 45
-MIN_VOTES = 3  # out of 6 signals
+MIN_VOTES = 4  # out of 6 signals
 COOLDOWN_BARS = 1
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 10.0
@@ -48,6 +48,8 @@ DD_REDUCE_THRESHOLD = 0.02
 DD_REDUCE_SCALE = 0.5
 PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
+LOOKBACK_LONG = 8
+MOM_LONG_THRESHOLD = 0.001
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -193,10 +195,19 @@ class Strategy:
 
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
+
+            # Long momentum: confirmation on multi-bar trend
+            mom_long_bull = False
+            mom_long_bear = False
+            if len(closes_full) >= LOOKBACK_LONG:
+                ret_long = (closes_full[-1] - closes_full[-LOOKBACK_LONG]) / closes_full[-LOOKBACK_LONG]
+                mom_long_bull = ret_long > MOM_LONG_THRESHOLD
+                mom_long_bear = ret_long < -MOM_LONG_THRESHOLD
+
             bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
-                          + int(macd_bull) + int(stoch_bull))
+                          + int(macd_bull) + int(stoch_bull) + int(mom_long_bull))
             bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
-                          + int(macd_bear) + int(stoch_bear))
+                          + int(macd_bear) + int(stoch_bear) + int(mom_long_bear))
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
