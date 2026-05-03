@@ -1,5 +1,5 @@
 """
-Autotrader strategy: baseline momentum + RSI confirmation.
+Autotrader strategy: momentum + RSI + inverse-vol position sizing.
 """
 
 import numpy as np
@@ -8,7 +8,10 @@ from prepare import Signal, PortfolioState, BarData
 
 LOOKBACK = 4
 RSI_LEN = 3
-POSITION_SIZE_PCT = 0.012
+ATR_LB = 24
+TARGET_VOL_PCT = 0.005
+POSITION_BASE_PCT = 0.012
+POSITION_MAX_PCT = 0.025
 STOP_LOSS_PCT = 0.05
 TAKE_PROFIT_PCT = 0.002
 MOMENTUM_THRESHOLD = 0.0
@@ -31,6 +34,17 @@ def rsi(closes, n):
     return 100.0 - 100.0 / (1.0 + rs)
 
 
+def atr_pct(highs, lows, closes, n):
+    if len(closes) < n + 1:
+        return TARGET_VOL_PCT
+    tr = np.maximum.reduce([
+        highs[1:] - lows[1:],
+        np.abs(highs[1:] - closes[:-1]),
+        np.abs(lows[1:] - closes[:-1]),
+    ])
+    return float(np.mean(tr[-n:])) / float(closes[-1])
+
+
 class Strategy:
     def __init__(self):
         self.entry_prices = {}
@@ -43,21 +57,30 @@ class Strategy:
             if symbol not in bar_data:
                 continue
             bd = bar_data[symbol]
-            if len(bd.history) < max(LOOKBACK, RSI_LEN + 1):
+            need = max(LOOKBACK, RSI_LEN + 1, ATR_LB + 1)
+            if len(bd.history) < need:
                 continue
 
             closes_full = bd.history["close"].values
+            highs_full = bd.history["high"].values
+            lows_full = bd.history["low"].values
             closes = closes_full[-LOOKBACK:]
             returns = (closes[-1] - closes[0]) / closes[0]
             r = rsi(closes_full, RSI_LEN)
+            atrp = atr_pct(highs_full, lows_full, closes_full, ATR_LB)
+
+            # Inverse-vol size: target same risk per trade across regimes
+            size_mult = TARGET_VOL_PCT / max(atrp, 1e-6)
+            size_mult = float(np.clip(size_mult, 0.4, 2.0))
+            pos_pct = min(POSITION_BASE_PCT * size_mult, POSITION_MAX_PCT)
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
 
             if returns > MOMENTUM_THRESHOLD and r >= RSI_LONG:
-                target_notional = equity * POSITION_SIZE_PCT
+                target_notional = equity * pos_pct
             elif returns < -MOMENTUM_THRESHOLD and r <= RSI_SHORT:
-                target_notional = -equity * POSITION_SIZE_PCT
+                target_notional = -equity * pos_pct
 
             if current_pos != 0 and symbol in self.entry_prices:
                 entry = self.entry_prices[symbol]
