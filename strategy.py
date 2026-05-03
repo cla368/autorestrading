@@ -22,6 +22,8 @@ TAKE_PROFIT_PCT = 0.06
 MOMENTUM_THRESHOLD = 0.02
 VOL_LOOKBACK = 48
 TARGET_VOL = 0.015
+EMA_FAST = 12
+EMA_SLOW = 26
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 
 # ---------------------------------------------------------------------------
@@ -33,6 +35,15 @@ def realized_vol(closes: np.ndarray, lookback: int) -> float:
         return TARGET_VOL
     log_rets = np.diff(np.log(closes[-lookback:]))
     return max(float(np.std(log_rets)), 1e-6)
+
+
+def ema(values: np.ndarray, span: int) -> np.ndarray:
+    alpha = 2.0 / (span + 1)
+    out = np.empty_like(values, dtype=float)
+    out[0] = values[0]
+    for i in range(1, len(values)):
+        out[i] = alpha * values[i] + (1 - alpha) * out[i - 1]
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -62,12 +73,18 @@ class Strategy:
             size_mult = float(np.clip(TARGET_VOL / vol, 0.3, 2.0))
             pos_pct = POSITION_SIZE_PCT * size_mult
 
+            ema_window = closes_full[-(EMA_SLOW + 10):]
+            ema_f = ema(ema_window, EMA_FAST)[-1]
+            ema_s = ema(ema_window, EMA_SLOW)[-1]
+            ema_bull = ema_f > ema_s
+            ema_bear = ema_f < ema_s
+
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
 
-            if returns > MOMENTUM_THRESHOLD:
+            if returns > MOMENTUM_THRESHOLD and ema_bull:
                 target_notional = equity * pos_pct
-            elif returns < -MOMENTUM_THRESHOLD:
+            elif returns < -MOMENTUM_THRESHOLD and ema_bear:
                 target_notional = -equity * pos_pct
 
             if current_pos != 0 and symbol in self.entry_prices:
