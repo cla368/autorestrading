@@ -51,14 +51,22 @@ class Strategy:
             vol_target = 0.01  # target 1% per-bar vol contribution
             size_mult = np.clip(vol_target / max(vol, 1e-6), 0.5, 2.0)
 
+            # Funding overlay: bias size when funding favors our side
+            funding = bd.funding_rate
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
             base_size = equity * POSITION_SIZE_PCT * size_mult
 
             if returns > MOMENTUM_THRESHOLD:
-                target_notional = base_size
+                # Long: pay funding when positive, get paid when negative
+                fund_mult = 1.0 - 200.0 * funding  # +50bp funding => 0x; -50bp => 2x
+                fund_mult = float(np.clip(fund_mult, 0.5, 1.5))
+                target_notional = base_size * fund_mult
             elif returns < -MOMENTUM_THRESHOLD:
-                target_notional = -base_size
+                # Short: get paid funding when positive, pay when negative
+                fund_mult = 1.0 + 200.0 * funding
+                fund_mult = float(np.clip(fund_mult, 0.5, 1.5))
+                target_notional = -base_size * fund_mult
 
             if current_pos != 0 and symbol in self.entry_prices:
                 entry = self.entry_prices[symbol]
