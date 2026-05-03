@@ -88,7 +88,10 @@ class Strategy:
                     pnl_pct = (bd.close - entry) / entry
                     if current_pos < 0:
                         pnl_pct = -pnl_pct
-                    if pnl_pct < -STOP_LOSS_PCT or pnl_pct > TAKE_PROFIT_PCT:
+                    mom_flipped = (current_pos > 0 and returns < 0) or (current_pos < 0 and returns > 0)
+                    if (pnl_pct < -STOP_LOSS_PCT
+                        or pnl_pct > TAKE_PROFIT_PCT
+                        or (mom_flipped and pnl_pct > 0)):
                         target_notional = 0.0
 
             if abs(target_notional - current_pos) > 1.0:
