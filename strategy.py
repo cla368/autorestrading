@@ -30,7 +30,9 @@ RSI_BEAR = 48
 MACD_FAST = 12
 MACD_SLOW = 26
 MACD_SIGNAL = 9
-MIN_VOTES = 4  # out of 4 signals
+BB_PERIOD = 20
+BB_STD = 2.0
+MIN_VOTES = 4  # out of 5 signals
 COOLDOWN_BARS = 4
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 10.0
@@ -66,6 +68,18 @@ def macd_hist(closes: np.ndarray) -> float:
     macd_line = ema_f - ema_s
     signal_line = ema(macd_line, MACD_SIGNAL)
     return float(macd_line[-1] - signal_line[-1])
+
+
+def bb_position(closes: np.ndarray, period: int, n_std: float) -> float:
+    """Returns position within Bollinger band: -1 = at lower, +1 = at upper, 0 = center."""
+    if len(closes) < period:
+        return 0.0
+    seg = closes[-period:]
+    mid = float(np.mean(seg))
+    std = float(np.std(seg))
+    if std < 1e-12:
+        return 0.0
+    return (closes[-1] - mid) / (n_std * std)
 
 
 def atr_pct(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, n: int) -> float:
@@ -141,10 +155,14 @@ class Strategy:
             macd_bull = mh > 0
             macd_bear = mh < 0
 
+            bbp = bb_position(closes_full, BB_PERIOD, BB_STD)
+            bb_bull = bbp > 0
+            bb_bear = bbp < 0
+
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
-            bull_votes = int(mom_bull) + int(ema_bull) + int(rsi_bull) + int(macd_bull)
-            bear_votes = int(mom_bear) + int(ema_bear) + int(rsi_bear) + int(macd_bear)
+            bull_votes = int(mom_bull) + int(ema_bull) + int(rsi_bull) + int(macd_bull) + int(bb_bull)
+            bear_votes = int(mom_bear) + int(ema_bear) + int(rsi_bear) + int(macd_bear) + int(bb_bear)
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
