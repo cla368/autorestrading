@@ -35,7 +35,10 @@ BB_STD = 2.0
 FUNDING_THRESHOLD = 0.0001
 BTC_LEAD_LOOKBACK = 6
 BTC_OPPOSE_THRESHOLD = 0.020
-MIN_VOTES = 4  # out of 6 signals
+STOCH_PERIOD = 14
+STOCH_BULL = 50
+STOCH_BEAR = 50
+MIN_VOTES = 4  # out of 7 signals
 COOLDOWN_BARS = 4
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 10.0
@@ -95,6 +98,16 @@ def atr_pct(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, n: int) -> 
         np.abs(lows[1:] - closes[:-1]),
     ])
     return float(np.mean(tr[-n:])) / float(closes[-1])
+
+
+def stoch_k(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, period: int) -> float:
+    if len(closes) < period:
+        return 50.0
+    h = float(np.max(highs[-period:]))
+    l = float(np.min(lows[-period:]))
+    if h - l < 1e-12:
+        return 50.0
+    return 100.0 * (closes[-1] - l) / (h - l)
 
 
 def rsi(closes: np.ndarray, period: int) -> float:
@@ -170,6 +183,10 @@ class Strategy:
             bb_bull = bbp > 0
             bb_bear = bbp < 0
 
+            sk = stoch_k(highs_full, lows_full, closes_full, STOCH_PERIOD)
+            stoch_bull = sk > STOCH_BULL
+            stoch_bear = sk < STOCH_BEAR
+
             # Funding signal: longs when funding < 0 (longs get paid), shorts when > 0
             funding = bd.funding_rate
             fund_bull = funding < -FUNDING_THRESHOLD
@@ -178,9 +195,9 @@ class Strategy:
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
             bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
-                          + int(macd_bull) + int(bb_bull) + int(fund_bull))
+                          + int(macd_bull) + int(bb_bull) + int(fund_bull) + int(stoch_bull))
             bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
-                          + int(macd_bear) + int(bb_bear) + int(fund_bear))
+                          + int(macd_bear) + int(bb_bear) + int(fund_bear) + int(stoch_bear))
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
