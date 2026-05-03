@@ -1,30 +1,35 @@
 """
-Autotrader strategy file. This is the ONLY file the agent modifies.
-
-Start simple. Beat the existing Nunchi production strategies.
-The agent should discover novel strategies, not just tune parameters.
-
-Usage: imported by backtest.py — do not run directly.
+Autotrader strategy: baseline momentum + RSI confirmation.
 """
 
 import numpy as np
 import pandas as pd
 from prepare import Signal, PortfolioState, BarData
 
-# ---------------------------------------------------------------------------
-# Parameters
-# ---------------------------------------------------------------------------
-
 LOOKBACK = 24
+RSI_LEN = 14
 POSITION_SIZE_PCT = 0.10
 STOP_LOSS_PCT = 0.03
 TAKE_PROFIT_PCT = 0.06
 MOMENTUM_THRESHOLD = 0.02
+RSI_LONG = 50
+RSI_SHORT = 50
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 
-# ---------------------------------------------------------------------------
-# Strategy
-# ---------------------------------------------------------------------------
+
+def rsi(closes, n):
+    diff = np.diff(closes)
+    if len(diff) < n:
+        return 50.0
+    ups = np.where(diff > 0, diff, 0.0)
+    downs = np.where(diff < 0, -diff, 0.0)
+    avg_up = np.mean(ups[-n:])
+    avg_dn = np.mean(downs[-n:])
+    if avg_dn == 0:
+        return 100.0
+    rs = avg_up / avg_dn
+    return 100.0 - 100.0 / (1.0 + rs)
+
 
 class Strategy:
     def __init__(self):
@@ -38,18 +43,20 @@ class Strategy:
             if symbol not in bar_data:
                 continue
             bd = bar_data[symbol]
-            if len(bd.history) < LOOKBACK:
+            if len(bd.history) < max(LOOKBACK, RSI_LEN + 1):
                 continue
 
-            closes = bd.history["close"].values[-LOOKBACK:]
+            closes_full = bd.history["close"].values
+            closes = closes_full[-LOOKBACK:]
             returns = (closes[-1] - closes[0]) / closes[0]
+            r = rsi(closes_full, RSI_LEN)
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
 
-            if returns > MOMENTUM_THRESHOLD:
+            if returns > MOMENTUM_THRESHOLD and r >= RSI_LONG:
                 target_notional = equity * POSITION_SIZE_PCT
-            elif returns < -MOMENTUM_THRESHOLD:
+            elif returns < -MOMENTUM_THRESHOLD and r <= RSI_SHORT:
                 target_notional = -equity * POSITION_SIZE_PCT
 
             if current_pos != 0 and symbol in self.entry_prices:
