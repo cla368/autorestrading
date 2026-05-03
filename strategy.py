@@ -27,6 +27,7 @@ EMA_SLOW = 26
 RSI_PERIOD = 14
 RSI_BULL = 52
 RSI_BEAR = 48
+MIN_VOTES = 2  # out of 3 signals
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 
 # ---------------------------------------------------------------------------
@@ -100,12 +101,17 @@ class Strategy:
             rsi_bull = r > RSI_BULL
             rsi_bear = r < RSI_BEAR
 
+            mom_bull = returns > MOMENTUM_THRESHOLD
+            mom_bear = returns < -MOMENTUM_THRESHOLD
+            bull_votes = int(mom_bull) + int(ema_bull) + int(rsi_bull)
+            bear_votes = int(mom_bear) + int(ema_bear) + int(rsi_bear)
+
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
 
-            if returns > MOMENTUM_THRESHOLD and ema_bull and rsi_bull:
+            if bull_votes >= MIN_VOTES and bear_votes < MIN_VOTES:
                 target_notional = equity * pos_pct
-            elif returns < -MOMENTUM_THRESHOLD and ema_bear and rsi_bear:
+            elif bear_votes >= MIN_VOTES and bull_votes < MIN_VOTES:
                 target_notional = -equity * pos_pct
 
             if current_pos != 0 and symbol in self.entry_prices:
