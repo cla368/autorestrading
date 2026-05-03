@@ -29,6 +29,8 @@ RSI_BULL = 52
 RSI_BEAR = 48
 MIN_VOTES = 2  # out of 3 signals
 COOLDOWN_BARS = 4
+ATR_LOOKBACK = 24
+ATR_STOP_MULT = 3.0
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 
 # ---------------------------------------------------------------------------
@@ -49,6 +51,17 @@ def ema(values: np.ndarray, span: int) -> np.ndarray:
     for i in range(1, len(values)):
         out[i] = alpha * values[i] + (1 - alpha) * out[i - 1]
     return out
+
+
+def atr_pct(highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, n: int) -> float:
+    if len(closes) < n + 1:
+        return 0.01
+    tr = np.maximum.reduce([
+        highs[1:] - lows[1:],
+        np.abs(highs[1:] - closes[:-1]),
+        np.abs(lows[1:] - closes[:-1]),
+    ])
+    return float(np.mean(tr[-n:])) / float(closes[-1])
 
 
 def rsi(closes: np.ndarray, period: int) -> float:
@@ -88,9 +101,13 @@ class Strategy:
                 continue
 
             closes_full = bd.history["close"].values
+            highs_full = bd.history["high"].values
+            lows_full = bd.history["low"].values
             closes = closes_full[-LOOKBACK:]
             returns = (closes[-1] - closes[0]) / closes[0]
 
+            atrp = atr_pct(highs_full, lows_full, closes_full, ATR_LOOKBACK)
+            atr_stop = ATR_STOP_MULT * atrp
             vol = realized_vol(closes_full, VOL_LOOKBACK)
             size_mult = float(np.clip(TARGET_VOL / vol, 0.3, 2.0))
             pos_pct = POSITION_SIZE_PCT * size_mult
@@ -129,7 +146,7 @@ class Strategy:
                     pnl_pct = (bd.close - entry) / entry
                     if current_pos < 0:
                         pnl_pct = -pnl_pct
-                    if pnl_pct < -STOP_LOSS_PCT or pnl_pct > TAKE_PROFIT_PCT:
+                    if pnl_pct < -atr_stop or pnl_pct > TAKE_PROFIT_PCT:
                         target_notional = 0.0
 
             if abs(target_notional - current_pos) > 1.0:
