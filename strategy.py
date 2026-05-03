@@ -187,10 +187,6 @@ class Strategy:
             macd_bull = mh > 0
             macd_bear = mh < 0
 
-            bbp = bb_position(closes_full, BB_PERIOD, BB_STD)
-            bb_bull = bbp > 0
-            bb_bear = bbp < 0
-
             sk = stoch_k(highs_full, lows_full, closes_full, STOCH_PERIOD)
             stoch_bull = sk > STOCH_BULL
             stoch_bear = sk < STOCH_BEAR
@@ -203,9 +199,9 @@ class Strategy:
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
             bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
-                          + int(macd_bull) + int(bb_bull) + int(fund_bull) + int(stoch_bull))
+                          + int(macd_bull) + int(fund_bull) + int(stoch_bull))
             bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
-                          + int(macd_bear) + int(bb_bear) + int(fund_bear) + int(stoch_bear))
+                          + int(macd_bear) + int(fund_bear) + int(stoch_bear))
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
