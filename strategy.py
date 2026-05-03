@@ -16,7 +16,7 @@ from prepare import Signal, PortfolioState, BarData
 # ---------------------------------------------------------------------------
 
 LOOKBACK = 24
-POSITION_SIZE_PCT = 0.08
+POSITION_SIZE_PCT = 0.06
 STOP_LOSS_PCT = 0.03
 TAKE_PROFIT_PCT = 0.06
 MOMENTUM_THRESHOLD = 0.02
