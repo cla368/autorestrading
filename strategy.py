@@ -82,9 +82,10 @@ class Strategy:
             target_notional = current_pos
 
             # Slight pos boost when funding favorable (per-symbol)
-            sym_boost = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.20}.get(symbol, 1.0)
-            f_long_mult = sym_boost if funding < -0.0001 else 1.0
-            f_short_mult = sym_boost if funding > 0.0001 else 1.0
+            sym_boost_l = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.20}.get(symbol, 1.0)
+            sym_boost_s = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.20}.get(symbol, 1.0)
+            f_long_mult = sym_boost_l if funding < -0.0001 else 1.0
+            f_short_mult = sym_boost_s if funding > 0.0001 else 1.0
             if returns > MOMENTUM_THRESHOLD and r >= RSI_LONG:
                 target_notional = equity * pos_pct * f_long_mult
             elif returns < -MOMENTUM_THRESHOLD and r <= RSI_SHORT:
