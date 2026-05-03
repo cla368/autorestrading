@@ -28,6 +28,7 @@ RSI_PERIOD = 14
 RSI_BULL = 52
 RSI_BEAR = 48
 MIN_VOTES = 2  # out of 3 signals
+COOLDOWN_BARS = 4
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 
 # ---------------------------------------------------------------------------
@@ -71,10 +72,13 @@ def rsi(closes: np.ndarray, period: int) -> float:
 class Strategy:
     def __init__(self):
         self.entry_prices = {}
+        self.exit_bar = {}
+        self.bar_count = 0
 
     def on_bar(self, bar_data: dict, portfolio: PortfolioState) -> list:
         signals = []
         equity = portfolio.equity if portfolio.equity > 0 else portfolio.cash
+        self.bar_count += 1
 
         for symbol in ACTIVE_SYMBOLS:
             if symbol not in bar_data:
@@ -108,10 +112,15 @@ class Strategy:
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
+            in_cooldown = (self.bar_count - self.exit_bar.get(symbol, -10**9)) < COOLDOWN_BARS
 
-            if bull_votes >= MIN_VOTES and bear_votes < MIN_VOTES:
+            want_long = bull_votes >= MIN_VOTES and bear_votes < MIN_VOTES
+            want_short = bear_votes >= MIN_VOTES and bull_votes < MIN_VOTES
+            # Flips (long<->short): allowed any time the signal flips.
+            # Fresh entries from flat: blocked during cooldown.
+            if want_long and (current_pos < 0 or (current_pos == 0 and not in_cooldown)):
                 target_notional = equity * pos_pct
-            elif bear_votes >= MIN_VOTES and bull_votes < MIN_VOTES:
+            elif want_short and (current_pos > 0 or (current_pos == 0 and not in_cooldown)):
                 target_notional = -equity * pos_pct
 
             if current_pos != 0 and symbol in self.entry_prices:
@@ -129,5 +138,6 @@ class Strategy:
                     self.entry_prices[symbol] = bd.close
                 elif target_notional == 0:
                     self.entry_prices.pop(symbol, None)
+                    self.exit_bar[symbol] = self.bar_count
 
         return signals
