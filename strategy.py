@@ -67,7 +67,8 @@ class Strategy:
             sym_lb = {"BTC": 5, "ETH": 4, "SOL": 4}.get(symbol, LOOKBACK)
             closes = closes_full[-sym_lb:]
             returns = (closes[-1] - closes[0]) / closes[0]
-            r = rsi(closes_full, RSI_LEN)
+            sym_rsilen = {"BTC": 4, "ETH": 3, "SOL": 3}.get(symbol, RSI_LEN)
+            r = rsi(closes_full, sym_rsilen)
             atrp = atr_pct(highs_full, lows_full, closes_full, ATR_LB)
 
             # Inverse-vol size: target same risk per trade across regimes
