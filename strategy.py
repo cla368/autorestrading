@@ -48,6 +48,7 @@ DD_REDUCE_THRESHOLD = 0.02
 DD_REDUCE_SCALE = 0.5
 PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
+SLOPE_LOOKBACK = 6
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -191,6 +192,14 @@ class Strategy:
             bb_bull = bbp > 0
             bb_bear = bbp < 0
 
+            # Slope signal: trend direction over SLOPE_LOOKBACK bars
+            slope_bull = False
+            slope_bear = False
+            if len(closes_full) >= SLOPE_LOOKBACK + EMA_SLOW + 10:
+                slope_window = ema(closes_full[-(SLOPE_LOOKBACK + EMA_SLOW + 10):], EMA_SLOW)
+                slope_bull = slope_window[-1] > slope_window[-SLOPE_LOOKBACK]
+                slope_bear = slope_window[-1] < slope_window[-SLOPE_LOOKBACK]
+
             sk = stoch_k(highs_full, lows_full, closes_full, STOCH_PERIOD)
             stoch_bull = sk > STOCH_BULL
             stoch_bear = sk < STOCH_BEAR
@@ -203,9 +212,11 @@ class Strategy:
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
             bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
-                          + int(macd_bull) + int(bb_bull) + int(fund_bull) + int(stoch_bull))
+                          + int(macd_bull) + int(bb_bull) + int(fund_bull) + int(stoch_bull)
+                          + int(slope_bull))
             bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
-                          + int(macd_bear) + int(bb_bear) + int(fund_bear) + int(stoch_bear))
+                          + int(macd_bear) + int(bb_bear) + int(fund_bear) + int(stoch_bear)
+                          + int(slope_bear))
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
