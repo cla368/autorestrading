@@ -17,6 +17,8 @@ from prepare import Signal, PortfolioState, BarData
 
 LOOKBACK = 2
 POSITION_SIZE_PCT = 0.044
+LONG_SIZE_MULT = 1.0
+SHORT_SIZE_MULT = 1.0
 STOP_LOSS_PCT = 0.03
 TAKE_PROFIT_PCT = 0.00278
 MOMENTUM_THRESHOLD = 0.00055
@@ -211,9 +213,9 @@ class Strategy:
             # Flips (long<->short): allowed any time the signal flips.
             # Fresh entries from flat: blocked during cooldown.
             if want_long and (current_pos < 0 or (current_pos == 0 and not in_cooldown)):
-                target_notional = equity * pos_pct
+                target_notional = equity * pos_pct * LONG_SIZE_MULT
             elif want_short and (current_pos > 0 or (current_pos == 0 and not in_cooldown)):
-                target_notional = -equity * pos_pct
+                target_notional = -equity * pos_pct * SHORT_SIZE_MULT
 
             if current_pos != 0 and symbol in self.entry_prices:
                 entry = self.entry_prices[symbol]
