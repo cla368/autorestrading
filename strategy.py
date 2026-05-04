@@ -70,7 +70,7 @@ HOUR_FILTER_HIGH = 23
 FUND_OPPOSE_LONG = 0.00014
 FUND_OPPOSE_SHORT = 0.0001
 SYMBOL_FOL_MULT = {"BTC": 0.5, "ETH": 1.0, "SOL": 1.0}
-SYMBOL_FOS_MULT = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.0}
+SYMBOL_FOS_MULT = {"BTC": 1.0, "ETH": 0.5, "SOL": 1.0}
 
 # ---------------------------------------------------------------------------
 # Helpers
