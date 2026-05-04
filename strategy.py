@@ -47,6 +47,8 @@ BTC_OPPOSE_THRESHOLD = 0.028
 STOCH_PERIOD = 23
 STOCH_BULL = 54
 STOCH_BEAR = 38
+SYMBOL_STOCH_BULL = {"BTC": 54, "ETH": 54, "SOL": 54}
+SYMBOL_STOCH_BEAR = {"BTC": 38, "ETH": 38, "SOL": 38}
 MIN_VOTES = 3  # out of 5 signals
 MIN_VOTES_LONG = 3
 MIN_VOTES_SHORT = 3
@@ -202,8 +204,8 @@ class Strategy:
             macd_bear = mh < 0
 
             sk = stoch_k(highs_full, lows_full, closes_full, STOCH_PERIOD)
-            stoch_bull = sk > STOCH_BULL
-            stoch_bear = sk < STOCH_BEAR
+            stoch_bull = sk > SYMBOL_STOCH_BULL.get(symbol, STOCH_BULL)
+            stoch_bear = sk < SYMBOL_STOCH_BEAR.get(symbol, STOCH_BEAR)
 
             mom_thresh_eff = MOMENTUM_THRESHOLD * SYMBOL_MOM_MULT.get(symbol, 1.0)
             mom_bull = returns > mom_thresh_eff
