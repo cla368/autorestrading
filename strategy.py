@@ -21,6 +21,8 @@ LONG_SIZE_MULT = 1.0
 SHORT_SIZE_MULT = 1.0
 STOP_LOSS_PCT = 0.03
 TAKE_PROFIT_PCT = 0.00278
+TP_LONG_MULT = 1.0
+TP_SHORT_MULT = 1.0
 MOMENTUM_THRESHOLD = 0.00055
 VOL_LOOKBACK = 50
 TARGET_VOL = 0.00056
@@ -225,10 +227,11 @@ class Strategy:
                         pnl_pct = -pnl_pct
                     self.peak_pnl[symbol] = max(self.peak_pnl.get(symbol, 0.0), pnl_pct)
                     drawdown_from_peak = self.peak_pnl[symbol] - pnl_pct
-                    trail_hit = self.peak_pnl[symbol] > TAKE_PROFIT_PCT and drawdown_from_peak > TRAIL_STOP_PCT
+                    tp_active = TAKE_PROFIT_PCT * (TP_LONG_MULT if current_pos > 0 else TP_SHORT_MULT)
+                    trail_hit = self.peak_pnl[symbol] > tp_active and drawdown_from_peak > TRAIL_STOP_PCT
                     held_bars = self.bar_count - self.entry_bar.get(symbol, self.bar_count)
                     timeout_hit = held_bars >= MAX_HOLD_BARS
-                    if pnl_pct < -atr_stop or pnl_pct > TAKE_PROFIT_PCT or trail_hit or timeout_hit:
+                    if pnl_pct < -atr_stop or pnl_pct > tp_active or trail_hit or timeout_hit:
                         target_notional = 0.0
 
             if abs(target_notional - current_pos) > 1.0:
