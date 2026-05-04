@@ -32,6 +32,8 @@ EMA_SLOW = 2
 RSI_PERIOD = 2
 RSI_BULL = 68
 RSI_BEAR = 46
+SYMBOL_RSI_BULL = {"BTC": 68, "ETH": 68, "SOL": 68}
+SYMBOL_RSI_BEAR = {"BTC": 46, "ETH": 46, "SOL": 46}
 MACD_FAST = 1
 MACD_SLOW = 6
 MACD_SIGNAL = 3
@@ -192,8 +194,8 @@ class Strategy:
             ema_bear = ema_f < ema_s
 
             r = rsi(closes_full, RSI_PERIOD)
-            rsi_bull = r > RSI_BULL
-            rsi_bear = r < RSI_BEAR
+            rsi_bull = r > SYMBOL_RSI_BULL.get(symbol, RSI_BULL)
+            rsi_bear = r < SYMBOL_RSI_BEAR.get(symbol, RSI_BEAR)
 
             mh = macd_hist(closes_full)
             macd_bull = mh > 0
