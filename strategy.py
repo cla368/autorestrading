@@ -24,6 +24,7 @@ TAKE_PROFIT_PCT = 0.00276
 TP_LONG_MULT = 1.0
 TP_SHORT_MULT = 1.0
 MOMENTUM_THRESHOLD = 0.00050
+SYMBOL_MOM_MULT = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.0}
 VOL_LOOKBACK = 50
 TARGET_VOL = 0.00332
 EMA_FAST = 1
@@ -202,8 +203,9 @@ class Strategy:
             stoch_bull = sk > STOCH_BULL
             stoch_bear = sk < STOCH_BEAR
 
-            mom_bull = returns > MOMENTUM_THRESHOLD
-            mom_bear = returns < -MOMENTUM_THRESHOLD
+            mom_thresh_eff = MOMENTUM_THRESHOLD * SYMBOL_MOM_MULT.get(symbol, 1.0)
+            mom_bull = returns > mom_thresh_eff
+            mom_bear = returns < -mom_thresh_eff
             # Funding carry: shorts get paid when funding > 0
             funding = float(bd.history["funding_rate"].values[-1]) if "funding_rate" in bd.history.columns else 0.0
             fund_short = funding > FUNDING_SHORT_THRESHOLD
