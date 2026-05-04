@@ -38,7 +38,7 @@ BTC_OPPOSE_THRESHOLD = 0.028
 STOCH_PERIOD = 12
 STOCH_BULL = 55
 STOCH_BEAR = 44
-MIN_VOTES = 3  # out of 5 signals
+MIN_VOTES = 3  # out of 4 signals
 COOLDOWN_BARS = 1
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 10.0
@@ -193,11 +193,9 @@ class Strategy:
             stoch_bull = sk > STOCH_BULL
             stoch_bear = sk < STOCH_BEAR
 
-            mom_bull = returns > MOMENTUM_THRESHOLD
-            mom_bear = returns < -MOMENTUM_THRESHOLD
-            bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
+            bull_votes = (int(ema_bull) + int(rsi_bull)
                           + int(macd_bull) + int(stoch_bull))
-            bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
+            bear_votes = (int(ema_bear) + int(rsi_bear)
                           + int(macd_bear) + int(stoch_bear))
 
             current_pos = portfolio.positions.get(symbol, 0.0)
