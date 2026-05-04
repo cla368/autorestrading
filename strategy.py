@@ -67,7 +67,7 @@ TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
 MAX_HOLD_BARS = 24  # force exit after this many bars in a position
 HOUR_FILTER_LOW = 0
 HOUR_FILTER_HIGH = 23
-FUND_OPPOSE_LONG = 1.0  # disable: any positive funding allowed for long
+FUND_OPPOSE_LONG = 0.00015  # disable: any positive funding allowed for long
 FUND_OPPOSE_SHORT = 0.0001
 
 # ---------------------------------------------------------------------------
