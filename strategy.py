@@ -52,6 +52,7 @@ ATR_LOOKBACK = 24
 ATR_STOP_MULT = 5.5
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
 SYMBOL_WEIGHTS = {"BTC": 0.48, "ETH": 0.76, "SOL": 1.12}
+SYMBOL_TP = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.0}
 PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
 TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
@@ -238,7 +239,7 @@ class Strategy:
                         pnl_pct = -pnl_pct
                     self.peak_pnl[symbol] = max(self.peak_pnl.get(symbol, 0.0), pnl_pct)
                     drawdown_from_peak = self.peak_pnl[symbol] - pnl_pct
-                    tp_active = TAKE_PROFIT_PCT * (TP_LONG_MULT if current_pos > 0 else TP_SHORT_MULT)
+                    tp_active = TAKE_PROFIT_PCT * (TP_LONG_MULT if current_pos > 0 else TP_SHORT_MULT) * SYMBOL_TP.get(symbol, 1.0)
                     trail_hit = self.peak_pnl[symbol] > tp_active and drawdown_from_peak > TRAIL_STOP_PCT
                     held_bars = self.bar_count - self.entry_bar.get(symbol, self.bar_count)
                     timeout_hit = held_bars >= MAX_HOLD_BARS
