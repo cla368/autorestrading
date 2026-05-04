@@ -65,6 +65,8 @@ PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
 TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
 MAX_HOLD_BARS = 24  # force exit after this many bars in a position
+HOUR_FILTER_LOW = 0
+HOUR_FILTER_HIGH = 23
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -234,6 +236,11 @@ class Strategy:
                 if vol > 3.0 * long_vol:
                     want_long = False
                     want_short = False
+            # Time-of-day filter: skip dead Asian hours (UTC 0-7)
+            hour = (bd.timestamp // 3600) % 24 if bd.timestamp > 0 else 12
+            if hour < HOUR_FILTER_LOW or hour > HOUR_FILTER_HIGH:
+                want_long = False
+                want_short = False
             # Flips (long<->short): allowed any time the signal flips.
             # Fresh entries from flat: blocked during cooldown.
             if want_long and (current_pos < 0 or (current_pos == 0 and not in_cooldown)):
