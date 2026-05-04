@@ -43,6 +43,8 @@ STOCH_PERIOD = 21
 STOCH_BULL = 55
 STOCH_BEAR = 37
 MIN_VOTES = 3  # out of 5 signals
+MIN_VOTES_LONG = 3
+MIN_VOTES_SHORT = 3
 COOLDOWN_BARS = 1
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 4.0
@@ -208,8 +210,8 @@ class Strategy:
             target_notional = current_pos
             in_cooldown = (self.bar_count - self.exit_bar.get(symbol, -10**9)) < COOLDOWN_BARS
 
-            want_long = bull_votes >= MIN_VOTES and bear_votes < MIN_VOTES
-            want_short = bear_votes >= MIN_VOTES and bull_votes < MIN_VOTES
+            want_long = bull_votes >= MIN_VOTES_LONG and bear_votes < MIN_VOTES_LONG
+            want_short = bear_votes >= MIN_VOTES_SHORT and bull_votes < MIN_VOTES_SHORT
             # Flips (long<->short): allowed any time the signal flips.
             # Fresh entries from flat: blocked during cooldown.
             if want_long and (current_pos < 0 or (current_pos == 0 and not in_cooldown)):
