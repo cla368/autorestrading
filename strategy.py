@@ -37,6 +37,8 @@ MACD_SIGNAL = 3
 BB_PERIOD = 18
 BB_STD = 2.0
 FUNDING_THRESHOLD = 0.000028
+FUNDING_LONG_THRESHOLD = 0.000028
+FUNDING_SHORT_THRESHOLD = 0.000028
 BTC_LEAD_LOOKBACK = 2
 BTC_OPPOSE_THRESHOLD = 0.028
 STOCH_PERIOD = 23
@@ -49,7 +51,7 @@ COOLDOWN_BARS = 1
 ATR_LOOKBACK = 24
 ATR_STOP_MULT = 5.5
 ACTIVE_SYMBOLS = ["BTC", "ETH", "SOL"]
-SYMBOL_WEIGHTS = {"BTC": 0.50, "ETH": 0.78, "SOL": 1.12}
+SYMBOL_WEIGHTS = {"BTC": 0.48, "ETH": 0.76, "SOL": 1.12}
 PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
 TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
@@ -203,8 +205,8 @@ class Strategy:
             mom_bear = returns < -MOMENTUM_THRESHOLD
             # Funding carry: shorts get paid when funding > 0
             funding = float(bd.history["funding_rate"].values[-1]) if "funding_rate" in bd.history.columns else 0.0
-            fund_short = funding > FUNDING_THRESHOLD
-            fund_long = funding < -FUNDING_THRESHOLD
+            fund_short = funding > FUNDING_SHORT_THRESHOLD
+            fund_long = funding < -FUNDING_LONG_THRESHOLD
             bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
                           + int(macd_bull) + int(stoch_bull) + int(fund_long))
             bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
