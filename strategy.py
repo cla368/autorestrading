@@ -237,7 +237,7 @@ class Strategy:
                     want_long = False
                     want_short = False
             # Time-of-day filter: skip dead Asian hours (UTC 0-7)
-            hour = (bd.timestamp // 3600) % 24 if bd.timestamp > 0 else 12
+            hour = (bd.timestamp // 3600000) % 24 if bd.timestamp > 0 else 12
             if hour < HOUR_FILTER_LOW or hour > HOUR_FILTER_HIGH:
                 want_long = False
                 want_short = False
