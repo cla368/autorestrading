@@ -68,7 +68,7 @@ MAX_HOLD_BARS = 24  # force exit after this many bars in a position
 HOUR_FILTER_LOW = 0
 HOUR_FILTER_HIGH = 23
 FUND_OPPOSE_LONG = 1.0  # disable: any positive funding allowed for long
-FUND_OPPOSE_SHORT = 1.0
+FUND_OPPOSE_SHORT = 0.0001
 
 # ---------------------------------------------------------------------------
 # Helpers
