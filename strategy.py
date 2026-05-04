@@ -49,6 +49,7 @@ DD_REDUCE_SCALE = 0.5
 PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
 TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
+VOL_EXTREME_MULT = 20.0  # skip trades when vol > this * target
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -206,6 +207,9 @@ class Strategy:
 
             want_long = bull_votes >= MIN_VOTES and bear_votes < MIN_VOTES
             want_short = bear_votes >= MIN_VOTES and bull_votes < MIN_VOTES
+            if vol > VOL_EXTREME_MULT * TARGET_VOL:
+                want_long = False
+                want_short = False
             # Flips (long<->short): allowed any time the signal flips.
             # Fresh entries from flat: blocked during cooldown.
             if want_long and (current_pos < 0 or (current_pos == 0 and not in_cooldown)):
