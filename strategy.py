@@ -67,8 +67,10 @@ TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
 MAX_HOLD_BARS = 24  # force exit after this many bars in a position
 HOUR_FILTER_LOW = 0
 HOUR_FILTER_HIGH = 23
-FUND_OPPOSE_LONG = 0.00014  # disable: any positive funding allowed for long
+FUND_OPPOSE_LONG = 0.00014
 FUND_OPPOSE_SHORT = 0.0001
+SYMBOL_FOL_MULT = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.0}
+SYMBOL_FOS_MULT = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.0}
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -234,9 +236,9 @@ class Strategy:
             want_long = bull_votes >= MIN_VOTES_LONG and bear_votes < MIN_VOTES_LONG
             want_short = bear_votes >= MIN_VOTES_SHORT and bull_votes < MIN_VOTES_SHORT
             # Carry-side filter: skip if funding strongly opposes
-            if funding > FUND_OPPOSE_LONG:
+            if funding > FUND_OPPOSE_LONG * SYMBOL_FOL_MULT.get(symbol, 1.0):
                 want_long = False
-            if funding < -FUND_OPPOSE_SHORT:
+            if funding < -FUND_OPPOSE_SHORT * SYMBOL_FOS_MULT.get(symbol, 1.0):
                 want_short = False
             if len(closes_full) > 200:
                 long_vol = realized_vol(closes_full[:-50], 150)
