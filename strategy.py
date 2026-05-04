@@ -16,7 +16,7 @@ from prepare import Signal, PortfolioState, BarData
 # ---------------------------------------------------------------------------
 
 LOOKBACK = 2
-POSITION_SIZE_PCT = 0.044
+POSITION_SIZE_PCT = 0.035
 LONG_SIZE_MULT = 1.0
 SHORT_SIZE_MULT = 1.0
 STOP_LOSS_PCT = 0.03
