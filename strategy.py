@@ -49,6 +49,7 @@ DD_REDUCE_SCALE = 0.5
 PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
 TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
+MAX_HOLD_BARS = 12  # force exit after this many bars in a position
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -136,6 +137,7 @@ def rsi(closes: np.ndarray, period: int) -> float:
 class Strategy:
     def __init__(self):
         self.entry_prices = {}
+        self.entry_bar = {}
         self.exit_bar = {}
         self.bar_count = 0
         self.peak_equity = 100000.0
@@ -222,13 +224,16 @@ class Strategy:
                     self.peak_pnl[symbol] = max(self.peak_pnl.get(symbol, 0.0), pnl_pct)
                     drawdown_from_peak = self.peak_pnl[symbol] - pnl_pct
                     trail_hit = self.peak_pnl[symbol] > TAKE_PROFIT_PCT and drawdown_from_peak > TRAIL_STOP_PCT
-                    if pnl_pct < -atr_stop or pnl_pct > TAKE_PROFIT_PCT or trail_hit:
+                    held_bars = self.bar_count - self.entry_bar.get(symbol, self.bar_count)
+                    timeout_hit = held_bars >= MAX_HOLD_BARS
+                    if pnl_pct < -atr_stop or pnl_pct > TAKE_PROFIT_PCT or trail_hit or timeout_hit:
                         target_notional = 0.0
 
             if abs(target_notional - current_pos) > 1.0:
                 signals.append(Signal(symbol=symbol, target_position=target_notional))
                 if target_notional != 0 and current_pos == 0:
                     self.entry_prices[symbol] = bd.close
+                    self.entry_bar[symbol] = self.bar_count
                 elif target_notional == 0:
                     self.entry_prices.pop(symbol, None)
                     self.peak_pnl.pop(symbol, None)
