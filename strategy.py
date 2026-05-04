@@ -153,7 +153,7 @@ class Strategy:
         self.bar_count += 1
         self.peak_equity = max(self.peak_equity, equity)
         current_dd = (self.peak_equity - equity) / self.peak_equity
-        dd_scale = DD_REDUCE_SCALE if current_dd > DD_REDUCE_THRESHOLD else 1.0
+        dd_scale = 1.0
 
         # Compute BTC lead-lag context once per bar
         btc_mom = 0.0
