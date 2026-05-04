@@ -49,7 +49,7 @@ DD_REDUCE_SCALE = 0.5
 PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
 TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
-MAX_HOLD_BARS = 12  # force exit after this many bars in a position
+MAX_HOLD_BARS = 24  # force exit after this many bars in a position
 
 # ---------------------------------------------------------------------------
 # Helpers
