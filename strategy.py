@@ -212,6 +212,11 @@ class Strategy:
 
             want_long = bull_votes >= MIN_VOTES_LONG and bear_votes < MIN_VOTES_LONG
             want_short = bear_votes >= MIN_VOTES_SHORT and bull_votes < MIN_VOTES_SHORT
+            if len(closes_full) > 200:
+                long_vol = realized_vol(closes_full[:-50], 150)
+                if vol > 3.0 * long_vol:
+                    want_long = False
+                    want_short = False
             # Flips (long<->short): allowed any time the signal flips.
             # Fresh entries from flat: blocked during cooldown.
             if want_long and (current_pos < 0 or (current_pos == 0 and not in_cooldown)):
