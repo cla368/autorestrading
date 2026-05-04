@@ -201,10 +201,14 @@ class Strategy:
 
             mom_bull = returns > MOMENTUM_THRESHOLD
             mom_bear = returns < -MOMENTUM_THRESHOLD
+            # Funding carry: shorts get paid when funding > 0
+            funding = float(bd.history["funding_rate"].values[-1]) if "funding_rate" in bd.history.columns else 0.0
+            fund_short = funding > FUNDING_THRESHOLD
+            fund_long = funding < -FUNDING_THRESHOLD
             bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
-                          + int(macd_bull) + int(stoch_bull))
+                          + int(macd_bull) + int(stoch_bull) + int(fund_long))
             bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
-                          + int(macd_bear) + int(stoch_bear))
+                          + int(macd_bear) + int(stoch_bear) + int(fund_short))
 
             current_pos = portfolio.positions.get(symbol, 0.0)
             target_notional = current_pos
