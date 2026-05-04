@@ -48,6 +48,7 @@ DD_REDUCE_THRESHOLD = 0.02
 DD_REDUCE_SCALE = 0.5
 PYRAMID_THRESHOLD = 0.008
 PYRAMID_SIZE = 0.5
+TRAIL_STOP_PCT = 0.002  # exit if pnl pulls back this far from peak
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -138,6 +139,7 @@ class Strategy:
         self.exit_bar = {}
         self.bar_count = 0
         self.peak_equity = 100000.0
+        self.peak_pnl = {}
 
     def on_bar(self, bar_data: dict, portfolio: PortfolioState) -> list:
         signals = []
@@ -217,14 +219,11 @@ class Strategy:
                     pnl_pct = (bd.close - entry) / entry
                     if current_pos < 0:
                         pnl_pct = -pnl_pct
-                    if pnl_pct < -atr_stop or pnl_pct > TAKE_PROFIT_PCT:
+                    self.peak_pnl[symbol] = max(self.peak_pnl.get(symbol, 0.0), pnl_pct)
+                    drawdown_from_peak = self.peak_pnl[symbol] - pnl_pct
+                    trail_hit = self.peak_pnl[symbol] > TAKE_PROFIT_PCT and drawdown_from_peak > TRAIL_STOP_PCT
+                    if pnl_pct < -atr_stop or pnl_pct > TAKE_PROFIT_PCT or trail_hit:
                         target_notional = 0.0
-                    elif pnl_pct > PYRAMID_THRESHOLD:
-                        # Add to winner if signal still aligned
-                        if current_pos > 0 and want_long:
-                            target_notional = current_pos * (1.0 + PYRAMID_SIZE)
-                        elif current_pos < 0 and want_short:
-                            target_notional = current_pos * (1.0 + PYRAMID_SIZE)
 
             if abs(target_notional - current_pos) > 1.0:
                 signals.append(Signal(symbol=symbol, target_position=target_notional))
@@ -232,6 +231,7 @@ class Strategy:
                     self.entry_prices[symbol] = bd.close
                 elif target_notional == 0:
                     self.entry_prices.pop(symbol, None)
+                    self.peak_pnl.pop(symbol, None)
                     self.exit_bar[symbol] = self.bar_count
 
         return signals
