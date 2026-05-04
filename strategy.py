@@ -43,6 +43,8 @@ FUNDING_THRESHOLD = 0.000029
 FUNDING_LONG_THRESHOLD = 0.000029
 FUNDING_SHORT_THRESHOLD = 0.000029
 SYMBOL_FUND_MULT = {"BTC": 1.0, "ETH": 0.55, "SOL": 1.0}
+SYMBOL_FUND_LONG_MULT = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.0}
+SYMBOL_FUND_SHORT_MULT = {"BTC": 1.0, "ETH": 1.0, "SOL": 1.0}
 BTC_LEAD_LOOKBACK = 2
 BTC_OPPOSE_THRESHOLD = 0.028
 STOCH_PERIOD = 23
@@ -214,8 +216,8 @@ class Strategy:
             # Funding carry: shorts get paid when funding > 0
             funding = float(bd.history["funding_rate"].values[-1]) if "funding_rate" in bd.history.columns else 0.0
             fund_mult = SYMBOL_FUND_MULT.get(symbol, 1.0)
-            fund_short = funding > FUNDING_SHORT_THRESHOLD * fund_mult
-            fund_long = funding < -FUNDING_LONG_THRESHOLD * fund_mult
+            fund_short = funding > FUNDING_SHORT_THRESHOLD * fund_mult * SYMBOL_FUND_SHORT_MULT.get(symbol, 1.0)
+            fund_long = funding < -FUNDING_LONG_THRESHOLD * fund_mult * SYMBOL_FUND_LONG_MULT.get(symbol, 1.0)
             bull_votes = (int(mom_bull) + int(ema_bull) + int(rsi_bull)
                           + int(macd_bull) + int(stoch_bull) + int(fund_long))
             bear_votes = (int(mom_bear) + int(ema_bear) + int(rsi_bear)
